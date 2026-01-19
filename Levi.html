@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarantado WorldWide</title>
+    <style>
+        :root {
+            --accent-color: #ff3e3e;
+            --spotify-green: #1DB954;
+            --discord-blurple: #5865F2;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #080808;
+            color: white;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Scanlines Overlay */
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.1) 50%
+            ), linear-gradient(
+                90deg, 
+                rgba(255, 0, 0, 0.03), 
+                rgba(0, 255, 0, 0.01), 
+                rgba(0, 0, 255, 0.03)
+            );
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        /* Entry Screen */
+        .entry-screen {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            cursor: pointer;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .entry-screen--hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .entry-screen-content {
+            text-align: center;
+            animation: entryPulse 2s ease-in-out infinite;
+        }
+
+        .entry-title {
+            font-size: 32px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-weight: 200;
+        }
+
+        .entry-loader {
+            font-size: 18px;
+            letter-spacing: 0.1em;
+            color: #888;
+        }
+
+        .entry-message {
+            margin-top: 15px;
+            font-size: 11px;
+            letter-spacing: 0.2em;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .entry-subtitle {
+            margin-top: 25px;
+            font-size: 12px;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: #fff;
+            opacity: 0.6;
+        }
+
+        @keyframes entryPulse {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.01); opacity: 1; }
+        }
+
+        /* Main Profile Card */
+        .profile-card {
+            background: rgba(15, 15, 15, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            width: 360px;
+            padding: 24px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 20px;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-dot {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 22px;
+            height: 22px;
+            background: #f04747; /* DND Red */
+            border: 4px solid #0f0f0f;
+            border-radius: 50%;
+        }
+
+        .display-name { font-size: 26px; font-weight: 800; margin: 0; color: #fff; }
+        .username-sub { font-size: 14px; color: #666; margin-bottom: 15px; }
+        .rev-tag { color: var(--accent-color); font-weight: bold; }
+
+        .custom-status {
+            background: rgba(255,255,255,0.03);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #ccc;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        /* Spotify Widget */
+        .spotify-widget {
+            background: rgba(29, 185, 84, 0.05);
+            border: 1px solid rgba(29, 185, 84, 0.2);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            text-align: left;
+        }
+
+        .album-art {
+            width: 55px;
+            height: 55px;
+            border-radius: 8px;
+            margin-right: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .track-info { flex: 1; overflow: hidden; }
+        .song-title { 
+            font-size: 14px; 
+            font-weight: 700; 
+            color: var(--spotify-green); 
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .artist-name { font-size: 12px; color: #aaa; }
+
+        .footer-text {
+            margin-top: 20px;
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: #444;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scanlines"></div>
+
+    <div id="entryScreen" class="entry-screen">
+        <div class="entry-screen-content">
+            <div class="entry-title">Tarantado WorldWide</div>
+            <div class="entry-loader"><span id="entryPercent">0</span>%</div>
+            <div class="entry-message" id="entryMessage">Establishing Secured Link...</div>
+            <div class="entry-subtitle" id="entrySubtitle" style="display: none;">CLICK TO ACCESS</div>
+        </div>
+    </div>
+
+    <div class="profile-card">
+        <div class="avatar-container">
+            <img src="https://cdn.discordapp.com/avatars/1226589789348954256/c28df8c1ac2674ff00ee0b6da9a69a95.png?size=256" alt="Supremo" class="avatar">
+            <div class="status-dot"></div>
+        </div>
+
+        <h1 class="display-name">Supremo</h1>
+        <div class="username-sub">@supremo66 • <span class="rev-tag">REV</span></div>
+        
+        <div class="custom-status">💔 pagod nako😩</div>
+
+        <div class="spotify-widget">
+            <img src="https://i.scdn.co/image/ab67616d0000b273879e9318cb9f4e05ee552ac9" alt="Album Art" class="album-art">
+            <div class="track-info">
+                <div style="font-size: 9px; color: #888; text-transform: uppercase; margin-bottom: 2px;">On Spotify</div>
+                <span class="song-title">Cinnamon Girl</span>
+                <span class="artist-name">Lana Del Rey</span>
+            </div>
+        </div>
+
+        <div class="footer-text">
+            Supremo Paciano Amiri Tarantado<br>
+            ITS ALL ABOUT REVSHIT
+        </div>
+    </div>
+
+    <script>
+        const entryScreen = document.getElementById('entryScreen');
+        const entryPercent = document.getElementById('entryPercent');
+        const entryMessage = document.getElementById('entryMessage');
+        const entrySubtitle = document.getElementById('entrySubtitle');
+        
+        let count = 0;
+        const messages = ["Bypassing Firewall...", "Syncing Data...", "Access Granted"];
+
+        const loading = setInterval(() => {
+            count += Math.floor(Math.random() * 7) + 1;
+            
+            if (count >= 100) {
+                count = 100;
+                clearInterval(loading);
+                entryMessage.innerText = messages[2];
+                entrySubtitle.style.display = 'block';
+            } else {
+                if (count > 40) entryMessage.style.opacity = "1";
+                if (count > 40 && count < 80) entryMessage.innerText = messages[0];
+                if (count > 80) entryMessage.innerText = messages[1];
+            }
+            
+            entryPercent.innerText = count;
+        }, 50);
+
+        entryScreen.addEventListener('click', () => {
+            if (count === 100) {
+                entryScreen.classList.add('entry-screen--hidden');
+                document.body.style.overflow = 'auto';
+            }
+        });
+    </script>
+</body>
+</html>
